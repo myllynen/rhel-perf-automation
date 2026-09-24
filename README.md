@@ -22,7 +22,7 @@ installations.
 ## Quick Usage Example
 
 These playbooks use the `metrics` Ansible role which is included in the
-the Red Hat supported _RHEL system roles_ Ansible collection. It is
+Red Hat supported _RHEL system roles_ Ansible collection. It is
 available as an RPM or from Red Hat Automation Hub for AAP, please see
 the links below. In essence, the playbooks configure
 [Performance Co-Pilot (PCP)](https://pcp.io/) with given features.
@@ -81,7 +81,7 @@ The Grafana Web UI will be available on the configured host at
 http://localhost:3000. If needed, use SSH tunneling to allow access to
 it without additional firewall configuration for port 3000, the target
 in this example is the host in the Ansible grafana group, i.e., the one
-with Grafane Web UI:
+with Grafana Web UI:
 
 ```
 ssh -L 127.0.0.1:3000:localhost:3000 rhel1.example.com
