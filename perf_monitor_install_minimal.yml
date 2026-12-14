@@ -1,6 +1,6 @@
 ---
 - name: Install RHEL performance monitoring - minimal setup without Grafana Web UI
-  hosts: all
+  hosts: monitor
   become: true
   gather_facts: true
   vars:
@@ -9,31 +9,31 @@
     pcp_pmlogger_interval: 60
     metrics_retention_days: 7
 
-    # Remote access authentication configuration, optional
-    # https://pcp.readthedocs.io/en/latest/QG/AuthenticatedConnections.html
-    # Set to empty string to disable auth
-    metrics_username: metrics
-    # This should come from vault
-    metrics_password: metrics
+    # No PCP user account is needed in this setup
+    # To require authenticated connections, see pmcd(1) option -S
+    metrics_username: ""
 
-    # Enable to open firewall for PMCD remote access
-    metrics_manage_firewall: true
-
-    # Optional metric sources to install
-    # NB. Add tasks to enable the PMDAs
+    # Optional metric sources (PMDAs) to install and enable
 #    metrics_optional_packages:
 #      - pcp-pmda-amdgpu
 #      - pcp-pmda-nvidia-gpu
 #      - pcp-pmda-openmetrics
+#    metrics_optional_domains:
+#      - amdgpu
+#      - nvidia
+#      - openmetrics
 
-    # Whether PMCD should allow remote access
-    # Can be disabled only in a minimal setup
-    # A simple example for command line use:
+    # Whether PMCD accepts remote connections
+    # A simple example for remote command line use:
     # $ pmrep -h test.example.com -p -B MB :vmstat
     # 0 - permit remote connections on each host
     # 1 - reject remote connections on each host
+    #     (then also set metrics_manage_firewall: false)
     pcp_pmcd_localonly: 0
 
   roles:
-    # Configure PCP on all hosts
+    # Configure PCP on all monitored hosts
     - role: redhat.rhel_system_roles.metrics
+      vars:
+        # Enable to open firewall for PMCD remote access
+        metrics_manage_firewall: true
