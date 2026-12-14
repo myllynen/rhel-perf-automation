@@ -78,14 +78,15 @@ ansible-playbook -i inventory perf_monitor_install_monitor.yml
 ```
 
 The Grafana Web UI will be available on the configured host at
-http://localhost:3000. If needed, use SSH tunneling to allow access to
-it without additional firewall configuration for port 3000, the target
-in this example is the host in the Ansible grafana group, i.e., the one
-with Grafana Web UI:
+http://localhost:3000. Port 3000 is not opened in the firewall, use SSH
+tunneling to access it. The target in this example is the host in the
+Ansible grafana group, i.e., the one with Grafana Web UI:
 
 ```
 ssh -L 127.0.0.1:3000:localhost:3000 rhel1.example.com
 ```
+
+Change the default admin/admin password on first login.
 
 After the setup is complete, see
 [RHEL PCP guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/monitoring_and_managing_system_status_and_performance/monitoring-performance-with-performance-co-pilot)

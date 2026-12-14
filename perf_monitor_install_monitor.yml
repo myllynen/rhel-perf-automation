@@ -1,6 +1,6 @@
 ---
 - name: Install RHEL performance monitoring - with Grafana Web UI on the grafana host
-  hosts: all
+  hosts: monitor:grafana
   become: true
   gather_facts: true
   vars:
@@ -9,34 +9,44 @@
     pcp_pmlogger_interval: 60
     metrics_retention_days: 7
 
-    # Remote access authentication configuration, optional
-    # https://pcp.readthedocs.io/en/latest/QG/AuthenticatedConnections.html
-    # Set to empty string to disable auth
-    metrics_username: metrics
-    # This should come from vault
-    metrics_password: metrics
+    # No PCP user account is needed in this setup
+    # To require authenticated connections, see pmcd(1) option -S
+    metrics_username: ""
 
-    # Enable to open firewall for PMCD remote access
-    metrics_manage_firewall: true
-
-    # Optional metric sources to install
-    # NB. Add tasks to enable the PMDAs
+    # Optional metric sources (PMDAs) to install and enable
 #    metrics_optional_packages:
 #      - pcp-pmda-amdgpu
 #      - pcp-pmda-nvidia-gpu
 #      - pcp-pmda-openmetrics
+#    metrics_optional_domains:
+#      - amdgpu
+#      - nvidia
+#      - openmetrics
 
   roles:
     # Configure PCP on all hosts
     - role: redhat.rhel_system_roles.metrics
-    # Configure Grafana Web UI
+      vars:
+        # Enable to open firewall for PMCD remote access
+        metrics_manage_firewall: true
+
+    # Configure Grafana Web UI - run the role again
+    # on the grafana host with additional settings
     - role: redhat.rhel_system_roles.metrics
       when: inventory_hostname in groups.grafana
       vars:
         # List of hosts to monitor
         metrics_monitored_hosts: "{{ groups.monitor }}"
-        # PMWEBAPI REST API - port 44322
+        # Time series queries with Valkey/Redis,
+        # used by Grafana for historical data
         metrics_query_service: true
         # Grafana Web UI - HTTP @ port 3000
         # Default credentials: admin/admin
         metrics_graph_service: true
+        # Optional HTTPS for Grafana, files must exist on the grafana host
+        # Uncomment these if not using SSH tunneling and open firewall below
+        # metrics_grafana_cert: /etc/pki/tls/certs/grafana.crt
+        # metrics_grafana_private_key: /etc/pki/tls/private/grafana.key
+        # Grafana and pmproxy ports not opened, use SSH tunneling
+        # Set this to true to open them
+        metrics_manage_firewall: false
