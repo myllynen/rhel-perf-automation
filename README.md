@@ -12,6 +12,8 @@ Ansible playbooks for RHEL performance monitoring automation.
   * Playbook to install minimal setup without central monitoring
 * [perf_monitor_install_monitor.yml](perf_monitor_install_monitor.yml)
   * Playbook to install setup with central monitoring configured
+* [perf_monitor_install_push.yml](perf_monitor_install_push.yml)
+  * Playbook to install setup with hosts pushing metrics to a collector
 
 Depending on the environment and requirements separate playbooks and/or
 vars files, group vars, variables defined in an inventory, or some other
@@ -87,6 +89,28 @@ ssh -L 127.0.0.1:3000:localhost:3000 rhel1.example.com
 ```
 
 Change the default admin/admin password on first login.
+
+To install a setup where hosts push their metrics to one collector
+host, which then needs no access to the hosts, use the provided push
+setup playbook as follows (requires RHEL 9.10/10.4 or newer):
+
+```
+# Edit inventory to match the local environment
+# Add the host receiving the metrics in the collector group
+# Add hosts pushing their metrics in the monitor group
+vi inventory
+# Review the playbook before using it
+less perf_monitor_install_push.yml
+# Install RHEL performance monitoring setup with push
+ansible-playbook -i inventory perf_monitor_install_push.yml
+```
+
+The pushed metrics are stored on the collector host per pushing host
+under /var/log/pcp/pmproxy, for example:
+
+```
+pmrep -a /var/log/pcp/pmproxy/rhel2.example.com -p -B MB :vmstat
+```
 
 After the setup is complete, see
 [RHEL PCP guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/monitoring_and_managing_system_status_and_performance/monitoring-performance-with-performance-co-pilot)

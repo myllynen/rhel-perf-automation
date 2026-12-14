@@ -1,0 +1,51 @@
+---
+- name: Install RHEL performance monitoring - hosts push metrics to the collector host
+  hosts: monitor:collector
+  become: true
+  gather_facts: true
+  vars:
+    # Archiving configuration
+    # Interval is in seconds
+    pcp_pmlogger_interval: 60
+    metrics_retention_days: 7
+
+    # No PCP user account is needed in this setup
+    # To require authenticated connections, see pmcd(1) option -S
+    metrics_username: ""
+
+    # Optional metric sources (PMDAs) to install and enable
+#    metrics_optional_packages:
+#      - pcp-pmda-amdgpu
+#      - pcp-pmda-nvidia-gpu
+#      - pcp-pmda-openmetrics
+#    metrics_optional_domains:
+#      - amdgpu
+#      - nvidia
+#      - openmetrics
+
+  roles:
+    # Configure PCP on the collector host
+    - role: redhat.rhel_system_roles.metrics
+      when: inventory_hostname in groups.collector
+      vars:
+        # Receive metrics pushed by the hosts - port 44322
+        # Unencrypted and unauthenticated, use only on trusted networks
+        metrics_pcp_push_collector:
+          enabled: true
+        # Enable to open firewall for receiving pushed metrics
+        metrics_manage_firewall: true
+
+    # To view pushed metrics in Grafana (historical data), add a Grafana
+    # role call for the collector host as in perf_monitor_install_monitor.yml
+    # without configuring metrics_monitored_hosts which is unneeded with push
+
+    # Configure PCP on all monitored hosts
+    # and push their metrics to the collector
+    - role: redhat.rhel_system_roles.metrics
+      when: inventory_hostname in groups.monitor
+      vars:
+        # Push metrics to the host in the collector group
+        # No firewall changes needed on the pushing hosts
+        metrics_pcp_push_client:
+          enabled: true
+          collector_url: http://{{ groups.collector[0] }}:44322
